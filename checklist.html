@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Checklist with History</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        header {
+            background: linear-gradient(90deg, #4b6cb7 0%, #182848 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        
+        .date-display {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .app-container {
+            display: flex;
+            flex-direction: row;
+            flex: 1;
+        }
+        
+        @media (max-width: 768px) {
+            .app-container {
+                flex-direction: column;
+            }
+        }
+        
+        .checklist-panel {
+            flex: 3;
+            padding: 20px;
+            border-right: 1px solid #e0e6ed;
+        }
+        
+        .history-panel {
+            flex: 2;
+            padding: 20px;
+            background-color: #f8fafc;
+            min-height: 400px;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            gap: 10px;
+        }
+        
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        #reset-btn {
+            background-color: #ff6b6b;
+            color: white;
+        }
+        
+        #reset-btn:hover {
+            background-color: #ee5253;
+        }
+        
+        #save-btn {
+            background-color: #1dd1a1;
+            color: white;
+        }
+        
+        #save-btn:hover {
+            background-color: #10ac84;
+        }
+        
+        #history-btn {
+            background-color: #5f27cd;
+            color: white;
+        }
+        
+        #history-btn:hover {
+            background-color: #341f97;
+        }
+        
+        .progress-container {
+            padding: 15px 0;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4b6cb7 0%, #182848 100%);
+            border-radius: 5px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: #5a677d;
+        }
+        
+        .categories {
+            margin-top: 10px;
+        }
+        
+        .category {
+            margin-bottom: 25px;
+        }
+        
+        .category-title {
+            font-size: 20px;
+            color: #2d3a4b;
+            margin-bottom: 15px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #e0e6ed;
+            display: flex;
+            align-items: center;
+        }
+        
+        .category-title i {
+            margin-right: 10px;
+        }
+        
+        .task-list {
+            list-style-type: none;
+        }
+        
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        
+        .task-item:last-child {
+            border-bottom: none;
+        }
+        
+        .task-checkbox {
+            margin-right: 15px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        .task-label {
+            font-size: 16px;
+            color: #334155;
+            flex: 1;
+            transition: color 0.3s ease;
+        }
+        
+        .task-checkbox:checked + .task-label {
+            color: #a0aec0;
+            text-decoration: line-through;
+        }
+        
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e0e6ed;
+        }
+        
+        .history-title {
+            font-size: 20px;
+            color: #2d3a4b;
+        }
+        
+        .history-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .history-item {
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .history-item:hover {
+            background-color: #edf2f7;
+            transform: translateY(-2px);
+        }
+        
+        .history-date {
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 5px;
+        }
+        
+        .history-progress {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            color: #718096;
+        }
+        
+        .history-bar {
+            flex-grow: 1;
+            height: 6px;
+            background-color: #e2e8f0;
+            border-radius: 3px;
+            margin: 0 10px;
+            overflow: hidden;
+        }
+        
+        .history-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4b6cb7 0%, #182848 100%);
+            border-radius: 3px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 15px;
+            font-size: 14px;
+            color: #94a3b8;
+            background-color: #f8fafc;
+            border-top: 1px solid #e0e6ed;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e0e6ed;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #718096;
+        }
+        
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Daily Checklist</h1>
+            <div class="date-display" id="current-date">Monday, January 1, 2023</div>
+        </header>
+        
+        <div class="app-container">
+            <div class="checklist-panel">
+                <div class="controls">
+                    <button id="reset-btn">
+                        <i class="fas fa-redo"></i> Reset for New Day
+                    </button>
+                    <button id="history-btn">
+                        <i class="fas fa-history"></i> View History
+                    </button>
+                    <button id="save-btn">
+                        <i class="fas fa-save"></i> Save Progress
+                    </button>
+                </div>
+                
+                <div class="progress-container">
+                    <div class="progress-text">
+                        <span>Daily Progress</span>
+                        <span id="progress-percent">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                </div>
+                
+                <div class="categories">
+                    <div class="category">
+                        <h2 class="category-title">
+                            <i class="fas fa-tasks"></i>
+                            TUTORIAL HAVEN - Daily Targets
+                        </h2>
+                        <ul class="task-list">
+                            <li class="task-item">
+                                <input type="checkbox" id="task1" class="task-checkbox">
+                                <label for="task1" class="task-label">Reach out to 2–3 previously registered students</label>
+                            </li>
+                            <li class="task-item">
+                                <input type="checkbox" id="task2" class="task-checkbox">
+                                <label for="task2" class="task-label">Attempt to reach 1–2 new potential students</label>
+                            </li>
+                            <li class="task-item">
+                                <input type="checkbox" id="task3" class="task-checkbox">
+                                <label for="task3" class="task-label">Post 1 update on WhatsApp Status / IG Story</label>
+                            </li>
+                            <li class="task-item">
+                                <input type="checkbox" id="task4" class="task-checkbox">
+                                <label for="task4" class="task-label">Share motivational/educational content in community group</label>
+                            </li>
+                            <li class="task-item">
+                                <input type="checkbox" id="task5" class="task-checkbox">
+                                <label for="task5" class="task-label">Spend 30–45 mins brainstorming/improving a feature</label>
+                            </li>
+                            <li class="task-item">
+                                <input type="checkbox" id="task6" class="task-checkbox">
+                                <label for="task6" class="task-label">Fix or polish 1 bug/tweak</label>
+                            </li>
+                            <li class="task-item">
+                                <input type="checkbox" id="task7" class="task-checkbox">
+                                <label for="task7" class="task-label">Follow up with at least 1 warm lead</label>
+                            </li>
+                            <li class="task-item">
+                                <input type="checkbox" id="task8" class="task-checkbox">
+                                <label for="task8" class="task-label">Draft or refine 1 pitch/call script</label>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="category">
+                        <h2 class="category-title">
+                            <i class="fas fa-church"></i>
+                            Theocratic Activity
+                        </h2>
+                        <ul class="task-list">
+                            <li class="task-item">
+                                <input type="checkbox" id="task9" class="task-checkbox">
+                                <label for="task9" class="task-label">Spend at least 2 hours in the ministry</label>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="category">
+                        <h2 class="category-title">
+                            <i class="fas fa-book-reader"></i>
+                            Personal Development
+                        </h2>
+                        <ul class="task-list">
+                            <li class="task-item">
+                                <input type="checkbox" id="task10" class="task-checkbox">
+                                <label for="task10" class="task-label">Personal Study</label>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="category">
+                        <h2 class="category-title">
+                            <i class="fas fa-laptop-code"></i>
+                            Side Project & Freelance
+                        </h2>
+                        <ul class="task-list">
+                            <li class="task-item">
+                                <input type="checkbox" id="task11" class="task-checkbox">
+                                <label for="task11" class="task-label">Work on side project</label>
+                            </li>
+                            <li class="task-item">
+                                <input type="checkbox" id="task12" class="task-checkbox">
+                                <label for="task12" class="task-label">Reach out to 1 new client for website development</label>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="history-panel">
+                <div class="history-header">
+                    <h2 class="history-title">Recent History</h2>
+                </div>
+                <div class="history-list" id="history-list">
+                    <!-- History items will be added here dynamically -->
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Your progress is automatically saved as you check items</p>
+        </footer>
+    </div>
+
+    <!-- History Modal -->
+    <div class="modal" id="history-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Complete History</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div id="full-history-list">
+                <!-- Full history will be added here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set current date
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('current-date').textContent = now.toLocaleDateString('en-US', options);
+            
+            // Get all checkboxes
+            const checkboxes = document.querySelectorAll('.task-checkbox');
+            const progressFill = document.getElementById('progress-fill');
+            const progressPercent = document.getElementById('progress-percent');
+            const historyList = document.getElementById('history-list');
+            const fullHistoryList = document.getElementById('full-history-list');
+            const historyModal = document.getElementById('history-modal');
+            const closeBtn = document.querySelector('.close-btn');
+            
+            // Initialize history data if not exists
+            if (!localStorage.getItem('checklistHistory')) {
+                localStorage.setItem('checklistHistory', JSON.stringify([]));
+            }
+            
+            // Load saved state from localStorage
+            function loadProgress() {
+                const today = new Date().toDateString();
+                const savedData = localStorage.getItem(`checklist-${today}`);
+                
+                if (savedData) {
+                    const data = JSON.parse(savedData);
+                    checkboxes.forEach(checkbox => {
+                        checkbox.checked = data.tasks[checkbox.id] || false;
+                    });
+                } else {
+                    // Check if we have data from previous days that we should archive
+                    archivePreviousDay();
+                }
+                
+                updateProgress();
+                loadHistory();
+            }
+            
+            // Archive previous day's data
+            function archivePreviousDay() {
+                const yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+                const yesterdayStr = yesterday.toDateString();
+                
+                const yesterdayData = localStorage.getItem(`checklist-${yesterdayStr}`);
+                if (yesterdayData) {
+                    const data = JSON.parse(yesterdayData);
+                    const history = JSON.parse(localStorage.getItem('checklistHistory'));
+                    
+                    // Add to history if not already there
+                    if (!history.some(item => item.date === yesterdayStr)) {
+                        history.push({
+                            date: yesterdayStr,
+                            progress: data.progress,
+                            tasks: data.tasks
+                        });
+                        
+                        localStorage.setItem('checklistHistory', JSON.stringify(history));
+                    }
+                    
+                    // Remove the old daily data
+                    localStorage.removeItem(`checklist-${yesterdayStr}`);
+                }
+            }
+            
+            // Update progress bar
+            function updateProgress() {
+                const checkedCount = document.querySelectorAll('.task-checkbox:checked').length;
+                const totalCount = checkboxes.length;
+                const percentage = Math.round((checkedCount / totalCount) * 100);
+                
+                progressFill.style.width = `${percentage}%`;
+                progressPercent.textContent = `${percentage}%`;
+                
+                // Save progress
+                saveProgress();
+            }
+            
+            // Save checkbox state to localStorage
+            function saveProgress() {
+                const today = new Date().toDateString();
+                const tasks = {};
+                
+                checkboxes.forEach(checkbox => {
+                    tasks[checkbox.id] = checkbox.checked;
+                });
+                
+                const progress = Math.round((document.querySelectorAll('.task-checkbox:checked').length / checkboxes.length) * 100);
+                
+                localStorage.setItem(`checklist-${today}`, JSON.stringify({
+                    date: today,
+                    progress: progress,
+                    tasks: tasks
+                }));
+            }
+            
+            // Reset all checkboxes
+            function resetCheckboxes() {
+                if (confirm('Are you sure you want to reset all checkboxes for a new day?')) {
+                    checkboxes.forEach(checkbox => {
+                        checkbox.checked = false;
+                    });
+                    
+                    // Archive the previous day's data
+                    archivePreviousDay();
+                    
+                    updateProgress();
+                }
+            }
+            
+            // Load history data
+            function loadHistory() {
+                const history = JSON.parse(localStorage.getItem('checklistHistory'));
+                historyList.innerHTML = '';
+                fullHistoryList.innerHTML = '';
+                
+                // Show latest 3 items in sidebar
+                const recentHistory = history.slice(-3).reverse();
+                
+                if (recentHistory.length === 0) {
+                    historyList.innerHTML = '<div class="history-item">No history yet</div>';
+                } else {
+                    recentHistory.forEach(item => {
+                        historyList.appendChild(createHistoryItem(item));
+                    });
+                }
+                
+                // Show all items in modal (reverse order so newest is first)
+                history.slice().reverse().forEach(item => {
+                    fullHistoryList.appendChild(createHistoryItem(item));
+                });
+            }
+            
+            // Create history item element
+            function createHistoryItem(item) {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                
+                const date = new Date(item.date);
+                const dateStr = date.toLocaleDateString('en-US', { 
+                    weekday: 'short', 
+                    year: 'numeric', 
+                    month: 'short', 
+                    day: 'numeric' 
+                });
+                
+                historyItem.innerHTML = `
+                    <div class="history-date">${dateStr}</div>
+                    <div class="history-progress">
+                        <span>${item.progress}%</span>
+                        <div class="history-bar">
+                            <div class="history-fill" style="width: ${item.progress}%"></div>
+                        </div>
+                        <span>${getProgressEmoji(item.progress)}</span>
+                    </div>
+                `;
+                
+                return historyItem;
+            }
+            
+            // Get progress emoji based on percentage
+            function getProgressEmoji(progress) {
+                if (progress >= 90) return '🎉';
+                if (progress >= 70) return '👍';
+                if (progress >= 50) return '😊';
+                if (progress >= 30) return '🙂';
+                if (progress > 0) return '😕';
+                return '😴';
+            }
+            
+            // Show history modal
+            function showHistoryModal() {
+                historyModal.style.display = 'flex';
+            }
+            
+            // Close history modal
+            function closeHistoryModal() {
+                historyModal.style.display = 'none';
+            }
+            
+            // Add event listeners
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', updateProgress);
+            });
+            
+            document.getElementById('save-btn').addEventListener('click', function() {
+                saveProgress();
+                
+                // Show save confirmation
+                const saveBtn = document.getElementById('save-btn');
+                const originalText = saveBtn.innerHTML;
+                saveBtn.innerHTML = '<i class="fas fa-check"></i> Saved!';
+                
+                setTimeout(() => {
+                    saveBtn.innerHTML = originalText;
+                }, 1500);
+            });
+            
+            document.getElementById('reset-btn').addEventListener('click', resetCheckboxes);
+            document.getElementById('history-btn').addEventListener('click', showHistoryModal);
+            closeBtn.addEventListener('click', closeHistoryModal);
+            
+            // Close modal when clicking outside
+            window.addEventListener('click', function(event) {
+                if (event.target === historyModal) {
+                    closeHistoryModal();
+                }
+            });
+            
+            // Initial load
+            loadProgress();
+        });
+    </script>
+</body>
+</html>
